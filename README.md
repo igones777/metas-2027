@@ -10,6 +10,7 @@ Plataforma em português para planejar e acompanhar objetivos de 2027.
 - Controle de receitas, despesas, saldo e gastos por categoria.
 - Conquistas desbloqueáveis, planejador automático por regras e tema claro/escuro.
 - Backup e restauração em JSON.
+- Diário íntimo separado: registra data, horário, link opcional e imagem local. Usa IndexedDB, não sincroniza com a conta; backup dedicado criptografado com senha.
 - Modo local sem conta; cadastro, login e sincronização individual no servidor.
 
 ## Executar
