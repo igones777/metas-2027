@@ -8,6 +8,8 @@ Plataforma em português para planejar e acompanhar objetivos de 2027.
 - Metas por categoria, progresso, descrição e prazo.
 - Hábitos diários com histórico, calendário de tarefas e prazos.
 - Controle de receitas, despesas, saldo e gastos por categoria.
+- Novas áreas: Sonhos, Cofrinho, Bens, Faculdade, Trabalho, Diário, Memórias, Carro, Estatísticas, Contagem regressiva, Cofre criptografado, Academia e Retrospectiva.
+- Os dados dessas novas áreas e suas fotos são mantidos no navegador, separados do banco de contas. As áreas extras têm backup criptografado próprio; o cofre usa criptografia local e senha não recuperável.
 - Conquistas desbloqueáveis, planejador automático por regras e tema claro/escuro.
 - Backup e restauração em JSON.
 - Diário íntimo separado: registra data, horário, link opcional e imagem local. Usa IndexedDB, não sincroniza com a conta; backup dedicado criptografado com senha.
