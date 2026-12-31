@@ -42,7 +42,7 @@ const attempts=new Map();
 function rateLimit(req){const key=req.socket.remoteAddress||'unknown',now=Date.now(),entry=attempts.get(key);if(entry&&entry.until>now){if(entry.count>=30)throw bad('Muitas tentativas. Aguarde alguns minutos.',429);entry.count++;}else attempts.set(key,{count:1,until:now+10*60e3});if(attempts.size>5000)for(const[k,v]of attempts)if(v.until<=now)attempts.delete(k);}
 function createSession(req,res,row){const token=crypto.randomBytes(32).toString('hex'),ttl=60*60*24*30;db.prepare('DELETE FROM sessions WHERE expires<?').run(Date.now());db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(hash(token),row.id,Date.now()+ttl*1000);res.setHeader('Set-Cookie',cookie(req,token,ttl));return payload(row);}
 function verifySameOrigin(req){if(req.headers['sec-fetch-site']==='cross-site')throw bad('Origem não permitida.',403);if(req.headers.origin){let host;try{host=new URL(req.headers.origin).host}catch{throw bad('Origem não permitida.',403)}if(host!==req.headers.host&&host!==process.env.PUBLIC_HOST)throw bad('Origem não permitida.',403);}}
-const files={'/':'index.html','/index.html':'index.html','/style.css':'style.css','/app.js':'app.js'};
+const files={'/':'index.html','/index.html':'index.html','/style.css':'style.css','/app.js':'app.js','/life.js':'life.js'};
 const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'application/javascript; charset=utf-8'};
 const server=http.createServer(async(req,res)=>{
   res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','same-origin');res.setHeader('X-Frame-Options','DENY');
