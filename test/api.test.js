@@ -29,6 +29,6 @@ test('API: cadastro, login, dados privados, validação, logout',async t=>{
  assert.equal((await req('/api/login',{method:'POST',body:{email:'a@example.com',password:'incorrect'}})).status,401);
  const login=await req('/api/login',{method:'POST',body:{email:'a@example.com',password:'password123'}});assert.equal(login.status,200);assert.deepEqual(login.body.state,state);
  assert.equal((await req('/api/logout',{method:'POST',cookie:login.cookie,body:{}})).status,200);assert.equal((await req('/api/session',{cookie:login.cookie})).body.user,null);
- for(const route of ['/','/style.css','/app.js'])assert.equal((await fetch(base+route)).status,200);
+ for(const route of ['/','/style.css','/life.js','/app.js'])assert.equal((await fetch(base+route)).status,200);
  assert.equal((await fetch(base+'/server.js')).status,404);
 });
