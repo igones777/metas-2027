@@ -1,0 +1,132 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Metas 2027</title><style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:1.2rem;max-width:52rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.5;background:#f6f7f9;color:#14181d}
+h1{font-size:1.7rem;margin:0 0 .3rem}h2{font-size:1.2rem;margin:0 0 .6rem}h3{font-size:1rem;margin:1rem 0 .2rem;color:#42505e}
+p{margin:0 0 .7rem}.muted{color:#66707c;font-size:.9rem}
+section{background:#fff;border:1px solid #dfe3e8;border-radius:12px;padding:1rem 1.1rem;margin:0 0 1rem}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 1rem}
+button{font:inherit;padding:.45rem .7rem;border:1px solid #c9cfd6;border-radius:8px;background:#fff;color:inherit;cursor:pointer}
+button:hover{border-color:#8b97a4}
+button[aria-pressed=true]{background:#1f6b4a;border-color:#1f6b4a;color:#fff}
+button.primary{background:#1f6b4a;border-color:#1f6b4a;color:#fff}
+button.danger{border-color:#b3261e;color:#b3261e}
+input,select,textarea{font:inherit;padding:.45rem .6rem;border:1px solid #c9cfd6;border-radius:8px;background:#fff;color:inherit}
+label.field{display:block;margin:0 0 .7rem}label.field input,label.field select{display:block;width:100%;margin-top:.25rem}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:0 0 .6rem}
+.goal{display:flex;align-items:center;gap:.75rem;padding:.6rem 0;border-bottom:1px solid #e6eaee}
+.goal .name{flex:1;min-width:0;overflow-wrap:anywhere}
+.goal.done .name{text-decoration:line-through;color:#8a949f}
+.goal small{display:block;color:#66707c;font-size:.85rem}
+.tick{flex:none;width:2.2rem;height:2.2rem;padding:0;border-radius:8px}
+.tick[aria-pressed=true]::after{content:"✓";font-weight:700}
+#days{display:grid;grid-template-columns:repeat(7,1fr);gap:.4rem}
+#days button{padding:.5rem 0}
+.result{font-size:1.4rem;font-weight:700;margin:0 0 .5rem}
+.result small{font-size:.9rem;font-weight:400;color:#66707c}
+.meter{height:.6rem;background:#e6eaee;border-radius:99px;overflow:hidden}
+.meter span{display:block;height:100%;background:#1f6b4a;width:0;transition:width .2s}
+#backup-text{width:100%;min-height:5rem;margin:0 0 .6rem}
+.status{font-size:.9rem;color:#1f6b4a;min-height:1.2rem}
+.stack>*{margin-bottom:.7rem}
+</style></head><body>
+<header class="page-header"><h1>Metas 2027</h1><p class="lede">Escolhe o mês e marca o que tu concluiu.</p></header>
+<div class="chips" id="months" role="group" aria-label="Mês"></div>
+<section id="summary">
+<p class="result" id="score" aria-live="polite"></p>
+<div class="meter"><span id="bar"></span></div>
+</section>
+<section id="bible"><h2>Bíblia: 1 capítulo por dia</h2><p class="muted" id="bible-count"></p><div id="days"></div></section>
+<section id="goals"><h2>Metas</h2><div id="list"></div></section>
+<section id="add"><h2>Nova meta</h2>
+<form id="add-form" class="stack">
+<label class="field">Meta<input id="new-name" type="text" maxlength="100" required placeholder="Ex.: aprender a cozinhar"></label>
+<label class="field">Área<select id="new-area"><option>Pessoal</option><option>Carreira e estudos</option><option>Saúde</option><option>Grana</option></select></label>
+<label class="field">Como marcar<select id="new-type"><option value="m">Todo mês</option><option value="o">Uma vez no ano</option></select></label>
+<div class="row"><button class="primary" id="add-button">Adicionar</button></div>
+</form></section>
+<section id="counter"><details><summary>P</summary>
+<div class="row"><button id="minus" aria-label="Diminuir">−</button><strong id="p-month"></strong><button id="plus" aria-label="Aumentar">+</button></div>
+<p class="muted" id="p-year"></p></details></section>
+<section id="backup"><h2>Guardar progresso</h2>
+<p>O progresso fica salvo neste navegador e neste aparelho. Se abrir de outro celular ou limpar os dados do navegador, as marcações não vão junto. Gera o código e guarda nas tuas notas pra poder voltar de qualquer lugar.</p>
+<textarea id="backup-text" aria-label="Código do progresso" placeholder="Cola o código aqui"></textarea>
+<div class="row"><button class="primary" id="export">Gerar código</button><button id="import">Restaurar</button></div>
+<p class="status" id="status" role="status"></p></section>
+<script>
+const M="Jan Fev Mar Abr Mai Jun Jul Ago Set Out Nov Dez".split(" ")
+const AREAS=["Pessoal","Carreira e estudos","Saúde","Grana"]
+const start=[
+[0,"Organizar o quarto toda semana","m"],
+[1,"Me esforçar na faculdade","m"],
+[1,"Entregar os trabalhos da faculdade antes do prazo","m"],
+[1,"Tirar um certificado","o"],
+[1,"Começar projetos novos","o"],
+[2,"Correr 10 km em um dia do mês","m"],
+[2,"Correr uma prova de rua","o"],
+[2,"Diminuir a bebida alcoólica","m"],
+[3,"Anotar todos os gastos","m"],
+[3,"Fazer uma renda extra","m"],
+[3,"Passar um mês por trimestre sem compra por impulso","q"],
+[3,"Juntar pra uma compra grande (moto, carro, notebook)","m"]]
+const fresh=()=>({goals:start.map(([a,n,t])=>({a,n,t,d:[]})),bible:M.map(()=>[]),p:M.map(()=>0)})
+const now=new Date()
+let month=now.getFullYear()===2027?now.getMonth():0
+const $=id=>document.getElementById(id)
+const key=g=>g.t==="o"?0:g.t==="q"?Math.floor(month/3):month
+const toggle=(a,v)=>{const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1)}
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+function valid(v){
+  return v&&typeof v==="object"&&Array.isArray(v.goals)&&v.goals.every(g=>AREAS[g.a]&&typeof g.n==="string"&&["m","o","q"].includes(g.t)&&Array.isArray(g.d))
+  &&Array.isArray(v.bible)&&v.bible.length===12&&v.bible.every(Array.isArray)
+  &&Array.isArray(v.p)&&v.p.length===12&&v.p.every(Number.isInteger)
+}
+function save(){
+  try{localStorage.setItem("metas2027",JSON.stringify(S));$("status").textContent="Salvo neste navegador."}
+  catch{$("status").textContent="Não consegui salvar aqui. Usa o código abaixo antes de fechar."}
+}
+function load(){
+  try{const v=JSON.parse(localStorage.getItem("metas2027"));if(valid(v))return v}catch{}
+  return fresh()
+}
+let S=load()
+function draw(){
+  $("months").replaceChildren(...M.map((m,i)=>{const b=el("button",m,"chip");b.setAttribute("aria-pressed",i===month);b.onclick=()=>{month=i;draw()};return b}))
+  const n=new Date(2027,month+1,0).getDate(),read=S.bible[month]
+  $("days").replaceChildren(...Array.from({length:n},(_,i)=>{const d=i+1,b=el("button",d);b.setAttribute("aria-pressed",read.includes(d));b.setAttribute("aria-label","Bíblia, dia "+d);b.onclick=()=>{toggle(read,d);draw();save();$("days").children[i].focus()};return b}))
+  $("bible-count").textContent=`${read.length} de ${n} dias em ${M[month]} · ${S.bible.flat().length} de 365 no ano`
+  $("list").replaceChildren()
+  AREAS.forEach((area,a)=>{
+    const gs=S.goals.filter(g=>g.a===a);if(!gs.length)return
+    $("list").append(el("h3",area))
+    gs.forEach(g=>{
+      const done=g.d.includes(key(g)),row=el("div",null,"goal"+(done?" done":"")),t=el("button",null,"tick")
+      t.setAttribute("aria-pressed",done);t.setAttribute("aria-label",g.n);t.onclick=()=>{toggle(g.d,key(g));draw();save()}
+      const name=el("div",g.n,"name")
+      name.append(el("small",g.t==="o"?"Uma vez no ano":g.t==="q"?`Uma vez por trimestre · ${g.d.length} de 4`:`Todo mês · ${g.d.length} de 12`))
+      const x=el("button","×");x.setAttribute("aria-label","Remover "+g.n)
+      x.onclick=()=>{if(x.dataset.ok){S.goals.splice(S.goals.indexOf(g),1);draw();save()}else{x.dataset.ok=1;x.textContent="Remover?";x.className="danger"}}
+      row.append(t,name,x);$("list").append(row)
+    })
+  })
+  const total=S.goals.length+1,done=S.goals.filter(g=>g.d.includes(key(g))).length+(read.length===n?1:0)
+  $("score").replaceChildren(`${done} de ${total}`,el("small"," metas concluídas em "+M[month]))
+  $("bar").style.width=done/total*100+"%"
+  $("p-month").textContent=`${M[month]}: ${S.p[month]}`
+  $("p-year").textContent="Total do ano: "+S.p.reduce((a,b)=>a+b,0)
+}
+$("plus").onclick=()=>{S.p[month]++;draw();save()}
+$("minus").onclick=()=>{S.p[month]=Math.max(0,S.p[month]-1);draw();save()}
+$("add-form").onsubmit=e=>{e.preventDefault();const n=$("new-name").value.trim();if(!n)return;S.goals.push({a:$("new-area").selectedIndex,n,t:$("new-type").value,d:[]});$("new-name").value="";draw();save()}
+$("export").onclick=()=>{$("backup-text").value=JSON.stringify(S);$("backup-text").focus();$("backup-text").select();$("status").textContent="Código gerado. Copia tudo e guarda nas tuas notas."}
+$("import").onclick=()=>{
+  try{
+    const v=JSON.parse($("backup-text").value)
+    if(!valid(v))throw 0
+    S=v;draw();save();$("status").textContent="Progresso restaurado e salvo."
+  }catch{$("status").textContent="Esse código não funcionou. Confere se copiou ele inteiro."}
+}
+draw()
+</script>
+</body></html>
