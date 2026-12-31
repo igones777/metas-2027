@@ -1,0 +1,14 @@
+{
+  "name": "minhas-metas-2027",
+  "version": "1.0.0",
+  "description": "Plataforma de planejamento pessoal e metas de 2027",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check public/app.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}
