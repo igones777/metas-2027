@@ -5,6 +5,7 @@ test('Frontend: renderização, indicadores, dados de exemplo e telas',()=>{
  const element=()=>({innerHTML:'',textContent:'',style:{},dataset:{},classList:{add(){},remove(){},toggle(){},contains(){return false;}},setAttribute(){},addEventListener(){},querySelector(){return null;}});
  const document={querySelector(s){if(!nodes.has(s))nodes.set(s,element());return nodes.get(s);},querySelectorAll(){return[];},documentElement:element(),addEventListener(name,fn){listeners[name]=fn;}};
  const context=vm.createContext({document,window:{addEventListener(){}},location:{hash:'#inicio'},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},fetch:async()=>{throw Error('offline')},console,setTimeout:()=>0,clearTimeout(){},confirm:()=>true,crypto:require('node:crypto').webcrypto});
+ vm.runInContext(fs.readFileSync(path.join(__dirname,'../public/life.js'),'utf8'),context);
  vm.runInContext(fs.readFileSync(path.join(__dirname,'../public/app.js'),'utf8'),context);
  const run=s=>vm.runInContext(s,context),html=()=>nodes.get('#main').innerHTML;
  assert.match(html(),/Seu ano, suas metas/);run('demo()');assert.match(html(),/Guardar R\$ 5.000/);assert.equal(run('average()'),26);assert.equal(run('total("income")-total("expense")'),1200);
@@ -25,6 +26,7 @@ test('Diário privado: datas, links seguros, persistência local simulada e back
  const db={transaction(){const tx={objectStore:()=>fakeStore,abort(){}};setImmediate(()=>tx.oncomplete?.());return tx;}};
  const indexedDB={open(){const req={result:db};queueMicrotask(()=>req.onsuccess?.());return req;}};
  const context=vm.createContext({document,window:{addEventListener(){}},location:{hash:'#inicio'},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},fetch:async()=>{throw Error('offline')},console,setTimeout:()=>0,clearTimeout(){},confirm:()=>true,crypto:require('node:crypto').webcrypto,indexedDB,URL,Blob,TextEncoder,TextDecoder,Uint8Array,btoa,atob});
+ vm.runInContext(fs.readFileSync(path.join(__dirname,'../public/life.js'),'utf8'),context);
  vm.runInContext(fs.readFileSync(path.join(__dirname,'../public/app.js'),'utf8'),context);
  const run=s=>vm.runInContext(s,context);
  assert.equal(run('safeJournalUrl("https://example.com/video")'),'https://example.com/video');
