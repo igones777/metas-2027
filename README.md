@@ -1,5 +1,7 @@
 # Minhas Metas 2027
 
+**[Acessar Minhas Metas 2027](https://minhas-metas-2027-igones.s92581726.chatgpt.site)**
+
 ## Visão geral do projeto — Igones
 
 Painel pessoal de planejamento anual: metas, hábitos, calendário, finanças, backups e acompanhamento de progresso.
