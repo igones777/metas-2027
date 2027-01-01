@@ -1,5 +1,10 @@
 # Minhas Metas 2027
 
+## Visão geral do projeto — Igones
+
+Painel pessoal de planejamento anual: metas, hábitos, calendário, finanças, backups e acompanhamento de progresso.
+
+
 Plataforma em português para planejar e acompanhar objetivos de 2027.
 
 ## Recursos
